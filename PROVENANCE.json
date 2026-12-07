@@ -1,18 +1,4 @@
 {
-  "artifact": {
-    "path": "models/parakeet-unified-en-0.6b-Q8_0.gguf",
-    "bytes": 731357696,
-    "sha256": "41762900886984bfa1283c38b2f20bd9ae9dd18d55a32fe71414af52e0e49e75",
-    "architecture": "parakeet",
-    "variant": "unified-en-0.6b",
-    "quantization": "Q8_0",
-    "tensors": {
-      "total": 961,
-      "f32": 688,
-      "f16": 48,
-      "q8_0": 225
-    }
-  },
   "upstream_weights": {
     "provider": "NVIDIA",
     "repository": "https://huggingface.co/nvidia/parakeet-unified-en-0.6b",
@@ -23,17 +9,64 @@
     "sha256": "ec23ed9150c8fde49072c3e2d61678ab903dbcef389d658db833420cbc1da35b",
     "license": "nvidia-open-model-license"
   },
-  "toolchain": {
-    "repository": "https://github.com/anomalyco/transcribe.cpp",
-    "revision": "5c01a045f55ba0068b61f1a82a2628aa7bf8919f",
-    "converter": "scripts/convert-parakeet.py (direct .nemo archive loader)",
-    "quantizer": "tools/transcribe-quantize (--quant Q8_0)",
-    "reproduce_script": "scripts/build-model.sh"
-  },
-  "verification": {
-    "smoke_test_engine": "transcribe-cli (Metal, Apple M1 Max)",
-    "smoke_test_input": "Hello from NVIDIA Parakeet Unified English, built end to end from source.",
-    "smoke_test_output": "Hello from NVIDIA Parakeet Unified English, built end-to-end from source.",
-    "tensor_parity_vs_upstream_gguf": "961/961 tensors byte-identical (0 diffs)"
+  "artifacts": {
+    "coreml": {
+      "directory": "models/coreml",
+      "exporter": "scripts/export-coreml.py",
+      "toolchain": {
+        "coremltools": "9.0",
+        "torch": "2.7.0",
+        "deployment_target": "macOS15"
+      },
+      "packages": {
+        "ParakeetPreprocessor.mlpackage": {
+          "precision": "FP32",
+          "weight_bin_sha256": "d381b16c4c11be4b106a060591c38a0b75afa4e2d39f479b286b261f08a780c7"
+        },
+        "ParakeetEncoder.mlpackage": {
+          "precision": "INT8 linear_symmetric weights / FP16 compute",
+          "weight_bin_sha256": "30704651809304a969c753d788f609272a1a29c6c4e954366f2f9b5e96a07715"
+        },
+        "ParakeetDecoder.mlpackage": {
+          "precision": "FP16",
+          "weight_bin_sha256": "96f990461a5986d5e7309ad1a0f36084fbf0f4b28aec35948f8b8d0dcbf8599e"
+        },
+        "ParakeetJoint.mlpackage": {
+          "precision": "FP16",
+          "weight_bin_sha256": "06831afa6d1beb0c0b10350ebf7886bc37638e951d14e738d7e06fbd2a05012f"
+        }
+      },
+      "vocab_json_sha256": "8e71323640de5f3be9a7fd7a306231ed3fd3dc654c59afb95cc2d0fabc2003e4",
+      "verification": {
+        "engine": "Apple Core ML (macOS, Apple M1 Max)",
+        "input": "Hello from NVIDIA Parakeet Unified English, built end to end from source.",
+        "output": "Hello from NVIDIA Parakeet Unified English, built end-to-end from source."
+      }
+    },
+    "gguf": {
+      "path": "models/parakeet-unified-en-0.6b-Q8_0.gguf",
+      "bytes": 731357696,
+      "sha256": "41762900886984bfa1283c38b2f20bd9ae9dd18d55a32fe71414af52e0e49e75",
+      "architecture": "parakeet",
+      "variant": "unified-en-0.6b",
+      "quantization": "Q8_0",
+      "tensors": {
+        "total": 961,
+        "f32": 688,
+        "f16": 48,
+        "q8_0": 225
+      },
+      "toolchain": {
+        "repository": "https://github.com/anomalyco/transcribe.cpp",
+        "revision": "5c01a045f55ba0068b61f1a82a2628aa7bf8919f",
+        "reproduce_script": "scripts/build-model.sh"
+      },
+      "verification": {
+        "engine": "transcribe-cli (Metal, Apple M1 Max)",
+        "input": "Hello from NVIDIA Parakeet Unified English, built end to end from source.",
+        "output": "Hello from NVIDIA Parakeet Unified English, built end-to-end from source.",
+        "tensor_parity_vs_upstream_gguf": "961/961 tensors byte-identical (0 diffs)"
+      }
+    }
   }
 }
