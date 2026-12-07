@@ -10,35 +10,47 @@
     "license": "nvidia-open-model-license"
   },
   "artifacts": {
-    "coreml": {
+    "coreml_fluidinference": {
       "directory": "models/coreml",
-      "exporter": "scripts/export-coreml.py",
+      "layout": "FluidInference / FluidAudio UnifiedConfig (.mlmodelc, INT8 encoders)",
+      "reproduce_script": "scripts/build-coreml-fluid.sh",
       "toolchain": {
-        "coremltools": "9.0",
-        "torch": "2.7.0",
-        "deployment_target": "macOS15"
+        "mobius_repo": "https://github.com/FluidInference/mobius",
+        "mobius_revision": "1582afa3e67eca73240cf06df8aad1c63aa8d46c",
+        "nemo_repo": "https://github.com/NVIDIA-NeMo/NeMo",
+        "nemo_revision": "95f92737cfb8ee0123bb328b07a2d24c6d859aff",
+        "compiler": "xcrun coremlcompiler"
       },
-      "packages": {
-        "ParakeetPreprocessor.mlpackage": {
-          "precision": "FP32",
-          "weight_bin_sha256": "d381b16c4c11be4b106a060591c38a0b75afa4e2d39f479b286b261f08a780c7"
+      "bundles": {
+        "parakeet_unified_encoder_int8.mlmodelc": {
+          "precision": "INT8 per-channel linear_symmetric / FP16 compute",
+          "weight_bin_sha256": "f984b81590a4deae041ae20fbab8981c2d2a5b528b2ac81fae81c432633535c6"
         },
-        "ParakeetEncoder.mlpackage": {
-          "precision": "INT8 linear_symmetric weights / FP16 compute",
-          "weight_bin_sha256": "30704651809304a969c753d788f609272a1a29c6c4e954366f2f9b5e96a07715"
+        "parakeet_unified_encoder_streaming_70_13_13_int8.mlmodelc": {
+          "precision": "INT8 per-channel linear_symmetric / FP16 compute",
+          "streaming_context": [70, 13, 13],
+          "weight_bin_sha256": "259e5818cf4acee1155409a048ec408eecd8cfc27ade04ba18bca243398cc9b6"
         },
-        "ParakeetDecoder.mlpackage": {
+        "parakeet_unified_decoder.mlmodelc": {
           "precision": "FP16",
           "weight_bin_sha256": "96f990461a5986d5e7309ad1a0f36084fbf0f4b28aec35948f8b8d0dcbf8599e"
         },
-        "ParakeetJoint.mlpackage": {
+        "parakeet_unified_joint_decision_single_step.mlmodelc": {
           "precision": "FP16",
           "weight_bin_sha256": "06831afa6d1beb0c0b10350ebf7886bc37638e951d14e738d7e06fbd2a05012f"
+        },
+        "parakeet_unified_preprocessor.mlmodelc": {
+          "precision": "FP16",
+          "weight_bin_sha256": "d374edc6e5cdb6e0429cfee7cc43b3a899150c3c3ebc24edcfb460046a3a9bf1"
         }
       },
-      "vocab_json_sha256": "8e71323640de5f3be9a7fd7a306231ed3fd3dc654c59afb95cc2d0fabc2003e4",
+      "vocab_json_sha256": "e1a7bff4f5df133c0f4ad47b8e43c96f6bf1865d99126a4c4725ef51d0108bec",
+      "metadata_json_sha256": "2b26a96b76fe1f7a04d3e867f50c75d6ce5dd1650d0dbcd4c35b591b22305f0e",
       "verification": {
-        "engine": "Apple Core ML (macOS, Apple M1 Max)",
+        "script": "compare-models.py",
+        "offline_match": true,
+        "offline_encoder_mean_abs_diff": 0.033149,
+        "streaming_match": true,
         "input": "Hello from NVIDIA Parakeet Unified English, built end to end from source.",
         "output": "Hello from NVIDIA Parakeet Unified English, built end-to-end from source."
       }

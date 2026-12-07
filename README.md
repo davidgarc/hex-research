@@ -1,34 +1,27 @@
 # Hex Research — Self-Built NVIDIA Parakeet Unified English (E2E Supply Chain)
 
-Private repository containing **Apple Core ML** and **GGUF** builds of **NVIDIA Parakeet Unified English 0.6B**, converted and quantized locally from **NVIDIA's official first-party weights** with zero third-party pre-converted binaries.
+Private repository containing **FluidInference-compatible Apple Core ML (`.mlmodelc`)** and **GGUF** builds of **NVIDIA Parakeet Unified English 0.6B**, built end-to-end locally from **NVIDIA's official first-party weights** with zero third-party pre-converted binaries.
 
 ## Artifacts
 
-### 1. Apple Core ML (`models/coreml/`) — Native Apple Silicon / Zero External Dependencies
+### 1. Apple Core ML (`models/coreml/`) — FluidInference / FluidAudio `UnifiedConfig` Layout
 
-Four standalone `.mlpackage` bundles (macOS 15+ `MLProgram`, ~603 MB total) + `vocab.json` for direct Swift `CoreML` integration with no C++ or Python runtime:
+Built with the pinned [`FluidInference/mobius`](https://github.com/FluidInference/mobius) conversion pipeline (`1582afa3e67eca73240cf06df8aad1c63aa8d46c`) directly from NVIDIA's `.nemo` archive, per-channel INT8 quantized, and compiled to `.mlmodelc` with `xcrun coremlcompiler`:
 
-| Package | Role | Precision | Size | Inputs → Outputs |
-| --- | --- | --- | --- | --- |
-| `ParakeetPreprocessor.mlpackage` | 16 kHz PCM → 128-bin normalized log-mel | FP32 | 1.1 MB | `audio [1, 1600..480000]` → `mel [1, 128, T]` |
-| `ParakeetEncoder.mlpackage` | 24-layer FastConformer encoder | INT8 weights / FP16 compute | 585 MB | `mel [1, 128, 16..3008]` → `encoder_out [1, 1024, T_enc]` |
-| `ParakeetDecoder.mlpackage` | 2-layer RNN-T LSTM prediction network | FP16 | 14 MB | `target [1, 1]`, `h_in [2, 1, 640]`, `c_in [2, 1, 640]` → `decoder_out [1, 640, 1]`, `h_out`, `c_out` |
-| `ParakeetJoint.mlpackage` | RNN-T joint network | FP16 | 3.3 MB | `encoder_step [1, 1024, 1]`, `decoder_step [1, 640, 1]` → `logits [1, 1, 1025]` |
-| `vocab.json` | 1024 SentencePiece BPE tokens (`blank = 1024`) | JSON | 12 KB | Replace `▁` with space to decode |
+| Bundle / File | Role | Precision | Size |
+| --- | --- | --- | --- |
+| `parakeet_unified_encoder_int8.mlmodelc` | Offline FastConformer encoder (fixed 15 s window) | INT8 per-channel / FP16 compute | 569 MB |
+| `parakeet_unified_encoder_streaming_70_13_13_int8.mlmodelc` | Streaming FastConformer encoder (chunked attention `[70, 13, 13]`, 2.08 s latency) | INT8 per-channel / FP16 compute | 564 MB |
+| `parakeet_unified_decoder.mlmodelc` | 2-layer RNN-T LSTM prediction network | FP16 | 14 MB |
+| `parakeet_unified_joint_decision_single_step.mlmodelc` | Single-step RNN-T joint decision (argmax + prob + top-64) | FP16 | 3.3 MB |
+| `parakeet_unified_preprocessor.mlmodelc` | 16 kHz PCM → 128-bin normalized log-mel | FP16 | 624 KB |
+| `vocab.json` | 1024 SentencePiece BPE tokens (`{"0": "<unk>", ...}`, `blank = 1024`) | JSON | 16 KB |
+| `metadata.json` | Export metadata (context window, tensor shapes) | JSON | 4 KB |
 
-- **Core ML live verification** (Apple M1 Max, loading all 4 `.mlpackage`s from disk):
-  - Preprocessor: `18.1 ms`, Decode: `33.1 ms`
-  - Input: `"Hello from NVIDIA Parakeet Unified English, built end to end from source."`
-  - Output: `"Hello from NVIDIA Parakeet Unified English, built end-to-end from source."`
-- **Reproduce Core ML export:**
-  ```bash
-  uv run --python 3.12 --with coremltools==9.0 --with torch==2.7.0 --with "numpy<2.3" --with pyyaml \
-    python scripts/export-coreml.py path/to/parakeet-unified-en-0.6b.nemo models/coreml
-  ```
-- **Compiling to `.mlmodelc` (optional, Xcode does this automatically when added to an app target):**
-  ```bash
-  xcrun coremlcompiler compile models/coreml/ParakeetEncoder.mlpackage build/
-  ```
+- **Verified against NVIDIA's NeMo reference (`compare-models.py`):**
+  - Offline (15 s window): `MATCH: True` (`encoder parity: mean_abs=0.033149, len=57`)
+  - Streaming (`[70, 13, 13]`): word-for-word identical to NeMo offline transcript
+- **Reproduce FluidInference Core ML build:** `./scripts/build-coreml-fluid.sh`
 
 ### 2. GGUF (`models/parakeet-unified-en-0.6b-Q8_0.gguf`) — For Desktop Hex (`anomalyco/hex`)
 
@@ -49,10 +42,12 @@ Four standalone `.mlpackage` bundles (macOS 15+ `MLProgram`, ~603 MB total) + `v
    - Pinned revision: `fe53cd885760c96b6a5f51a0bfd362cb4584a98b`
    - File: `parakeet-unified-en-0.6b.nemo` (`2,474,055,680` bytes)
    - Verified SHA-256: `ec23ed9150c8fde49072c3e2d61678ab903dbcef389d658db833420cbc1da35b`
-2. **Core ML exporter (`scripts/export-coreml.py`):**
-   - 100% self-contained pure-PyTorch reconstruction of NVIDIA's preprocessor, 24-layer FastConformer encoder, 2-layer RNN-T LSTM decoder, and joint network, exported via `coremltools==9.0` directly from NVIDIA's `.nemo` archive (zero NeMo runtime or third-party model dependencies).
-3. **GGUF converter & quantizer (`scripts/build-model.sh`):**
-   - Built locally from Hex's pinned [`anomalyco/transcribe.cpp`](https://github.com/anomalyco/transcribe.cpp) commit `5c01a045f55ba0068b61f1a82a2628aa7bf8919f`.
+2. **Core ML pipeline (`scripts/build-coreml-fluid.sh`):**
+   - [`FluidInference/mobius`](https://github.com/FluidInference/mobius) @ `1582afa3e67eca73240cf06df8aad1c63aa8d46c` (`models/stt/parakeet-unified-en-0.6b/coreml/`)
+   - [`NVIDIA-NeMo/NeMo`](https://github.com/NVIDIA-NeMo/NeMo) @ `95f92737cfb8ee0123bb328b07a2d24c6d859aff`
+   - Compiled with Apple Xcode `xcrun coremlcompiler`
+3. **GGUF pipeline (`scripts/build-model.sh`):**
+   - [`anomalyco/transcribe.cpp`](https://github.com/anomalyco/transcribe.cpp) @ `5c01a045f55ba0068b61f1a82a2628aa7bf8919f`
 
 Full machine-readable provenance and SHA-256 digests are in [`PROVENANCE.json`](PROVENANCE.json).
 
@@ -62,7 +57,7 @@ Full machine-readable provenance and SHA-256 digests are in [`PROVENANCE.json`](
 git lfs install
 git clone https://github.com/davidgarc/hex-research.git
 
-# Or pull only the Core ML models (skipping the 731 MB GGUF):
+# Or pull only the FluidInference Core ML .mlmodelc bundles:
 GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/davidgarc/hex-research.git
 cd hex-research
 git lfs pull --include="models/coreml/**"

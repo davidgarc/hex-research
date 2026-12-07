@@ -1,0 +1,60 @@
+{
+  "model_id": "nvidia/parakeet-unified-en-0.6b",
+  "sample_rate": 16000,
+  "vocab_size": 1024,
+  "blank_idx": 1024,
+  "subsampling_factor": 8,
+  "coreml": {
+    "compute_units": "CPU_ONLY",
+    "compute_precision": "FLOAT16",
+    "deployment_target": "iOS17"
+  },
+  "offline": {
+    "max_audio_seconds": 15.0,
+    "max_audio_samples": 240000,
+    "mel_shape": [
+      1,
+      128,
+      1501
+    ],
+    "encoder_shape": [
+      1,
+      1024,
+      188
+    ],
+    "decoder_shape": [
+      1,
+      640,
+      1
+    ],
+    "decoder_state_shape": [
+      2,
+      1,
+      640
+    ]
+  },
+  "streaming": {
+    "70_13_13": {
+      "context_encoder_frames": {
+        "left": 70,
+        "chunk": 13,
+        "right": 13
+      },
+      "window_samples": 122880,
+      "window_seconds": 7.68,
+      "encoder_frame_samples": 1280,
+      "chunk_samples": 16640,
+      "theoretical_latency_seconds": 2.08,
+      "mel_shape": [
+        1,
+        128,
+        769
+      ],
+      "encoder_shape": [
+        1,
+        1024,
+        97
+      ]
+    }
+  }
+}
