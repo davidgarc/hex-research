@@ -1,6 +1,6 @@
 # Hex Research — Self-Built NVIDIA Parakeet Models (E2E Supply Chain)
 
-Private repository of speech-to-text models from the [Hex](https://github.com/anomalyco/hex) catalog, each built locally from **the vendor's official first-party weights**. No third-party pre-converted binaries are stored here.
+Speech-to-text models from the [Hex](https://github.com/anomalyco/hex) catalog, each built locally from **the vendor's official first-party weights**. No third-party pre-converted binaries are stored here.
 
 | Model | Languages | Licence | GGUF (desktop Hex) | Core ML (FluidAudio layout) |
 | --- | --- | --- | --- | --- |
@@ -8,6 +8,36 @@ Private repository of speech-to-text models from the [Hex](https://github.com/an
 | [Parakeet TDT 0.6B v3](#parakeet-tdt-06b-v3-multilingual) | 25 European languages, auto-detected | CC-BY-4.0 | `models/parakeet-tdt-0.6b-v3/parakeet-tdt-0.6b-v3-Q8_0.gguf` | `models/parakeet-tdt-0.6b-v3/coreml/` |
 
 Machine-readable pins and SHA-256 digests for everything below are in [`PROVENANCE.json`](PROVENANCE.json).
+
+## Download one model
+
+Each block is self-contained: it clones without downloading any model weights, then fetches only that model's Core ML files from Git LFS. Requires [Git LFS](https://git-lfs.com) (`brew install git-lfs`).
+
+**Parakeet TDT 0.6B v3 (multilingual)** — about 1 GB, lands in `parakeet-tdt-v3/models/parakeet-tdt-0.6b-v3/coreml/`:
+
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git clone --filter=blob:none --sparse https://github.com/davidgarc/hex-research.git parakeet-tdt-v3 \
+  && cd parakeet-tdt-v3 \
+  && git sparse-checkout set models/parakeet-tdt-0.6b-v3 \
+  && git lfs pull --include="models/parakeet-tdt-0.6b-v3/coreml/**"
+```
+
+**Parakeet Unified English 0.6B** — about 1.1 GB, lands in `parakeet-unified-en/models/coreml/`:
+
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git clone --filter=blob:none --sparse https://github.com/davidgarc/hex-research.git parakeet-unified-en \
+  && cd parakeet-unified-en \
+  && git sparse-checkout set models/coreml \
+  && git lfs pull --include="models/coreml/**"
+```
+
+Variations:
+
+- **Skip v3's 6-bit encoder (saves 425 MB):** append `--exclude="models/parakeet-tdt-0.6b-v3/coreml/Encoder.mlmodelc/**"` to the v3 `git lfs pull`. `Encoder_v2.mlmodelc` is the recommended one.
+- **GGUF instead of Core ML:** replace the last line with `git lfs pull --include="models/parakeet-tdt-0.6b-v3/*.gguf"` (v3), or use `git sparse-checkout set models && git lfs pull --include="models/parakeet-unified-en-0.6b-Q8_0.gguf"` (Unified English).
+- **Everything (about 3 GB):** `git lfs install && git clone https://github.com/davidgarc/hex-research.git`
+
+Licence notices: [`models/parakeet-tdt-0.6b-v3/NOTICE.md`](models/parakeet-tdt-0.6b-v3/NOTICE.md) (CC-BY-4.0) and [`models/NOTICE-parakeet-unified-en.md`](models/NOTICE-parakeet-unified-en.md) (NVIDIA Open Model License).
 
 ## Parakeet TDT 0.6B v3 (multilingual)
 
@@ -129,23 +159,3 @@ FluidAudio's `UnifiedConfig` layout, built with [`FluidInference/mobius`](https:
 1. **Weights:** [`nvidia/parakeet-unified-en-0.6b`](https://huggingface.co/nvidia/parakeet-unified-en-0.6b) at `fe53cd885760c96b6a5f51a0bfd362cb4584a98b`, file `parakeet-unified-en-0.6b.nemo` (`2,474,055,680` bytes), SHA-256 `ec23ed9150c8fde49072c3e2d61678ab903dbcef389d658db833420cbc1da35b`.
 2. **Core ML:** [`FluidInference/mobius`](https://github.com/FluidInference/mobius) at `1582afa3e67eca73240cf06df8aad1c63aa8d46c` with [`NVIDIA-NeMo/NeMo`](https://github.com/NVIDIA-NeMo/NeMo) at `95f92737cfb8ee0123bb328b07a2d24c6d859aff`, then `xcrun coremlcompiler`.
 3. **GGUF:** [`anomalyco/transcribe.cpp`](https://github.com/anomalyco/transcribe.cpp) at `5c01a045f55ba0068b61f1a82a2628aa7bf8919f`.
-
-## Pulling from Git LFS
-
-Everything:
-
-```bash
-git lfs install
-git clone https://github.com/davidgarc/hex-research.git
-```
-
-Only one model's Core ML bundles (swap the path for `models/coreml` to get Unified English):
-
-```bash
-GIT_LFS_SKIP_SMUDGE=1 git clone --filter=blob:none --sparse https://github.com/davidgarc/hex-research.git
-cd hex-research
-git sparse-checkout set models/parakeet-tdt-0.6b-v3/coreml
-git lfs pull --include="models/parakeet-tdt-0.6b-v3/coreml/**"
-```
-
-To skip the 425 MB `Encoder.mlmodelc`, add `--exclude="models/parakeet-tdt-0.6b-v3/coreml/Encoder.mlmodelc/**"` to the `git lfs pull`.
