@@ -11,14 +11,15 @@ Machine-readable pins and SHA-256 digests for everything below are in [`PROVENAN
 
 ## Download one model
 
-Each block is self-contained: it clones without downloading any model weights, then fetches only that model's Core ML files from Git LFS. Requires [Git LFS](https://git-lfs.com) (`brew install git-lfs`).
+Each block is self-contained: it clones without downloading any weights, then fetches only that model's Core ML files from Git LFS. Everything else stays a small pointer file. Requires [Git LFS](https://git-lfs.com) (`brew install git-lfs`).
 
 **Parakeet TDT 0.6B v3 (multilingual)** — about 1 GB, lands in `parakeet-tdt-v3/models/parakeet-tdt-0.6b-v3/coreml/`:
 
 ```bash
 GIT_LFS_SKIP_SMUDGE=1 git clone --filter=blob:none --sparse https://github.com/davidgarc/hex-research.git parakeet-tdt-v3 \
   && cd parakeet-tdt-v3 \
-  && git sparse-checkout set models/parakeet-tdt-0.6b-v3 \
+  && git lfs install --local --skip-smudge \
+  && git sparse-checkout set models/parakeet-tdt-0.6b-v3/coreml \
   && git lfs pull --include="models/parakeet-tdt-0.6b-v3/coreml/**"
 ```
 
@@ -27,6 +28,7 @@ GIT_LFS_SKIP_SMUDGE=1 git clone --filter=blob:none --sparse https://github.com/d
 ```bash
 GIT_LFS_SKIP_SMUDGE=1 git clone --filter=blob:none --sparse https://github.com/davidgarc/hex-research.git parakeet-unified-en \
   && cd parakeet-unified-en \
+  && git lfs install --local --skip-smudge \
   && git sparse-checkout set models/coreml \
   && git lfs pull --include="models/coreml/**"
 ```
@@ -34,10 +36,10 @@ GIT_LFS_SKIP_SMUDGE=1 git clone --filter=blob:none --sparse https://github.com/d
 Variations:
 
 - **Skip v3's 6-bit encoder (saves 425 MB):** append `--exclude="models/parakeet-tdt-0.6b-v3/coreml/Encoder.mlmodelc/**"` to the v3 `git lfs pull`. `Encoder_v2.mlmodelc` is the recommended one.
-- **GGUF instead of Core ML:** replace the last line with `git lfs pull --include="models/parakeet-tdt-0.6b-v3/*.gguf"` (v3), or use `git sparse-checkout set models && git lfs pull --include="models/parakeet-unified-en-0.6b-Q8_0.gguf"` (Unified English).
+- **GGUF instead of Core ML:** change the last line to `git lfs pull --include="models/parakeet-tdt-0.6b-v3/*.gguf"` (v3) or `git lfs pull --include="models/*.gguf"` (Unified English).
 - **Everything (about 3 GB):** `git lfs install && git clone https://github.com/davidgarc/hex-research.git`
 
-Licence notices: [`models/parakeet-tdt-0.6b-v3/NOTICE.md`](models/parakeet-tdt-0.6b-v3/NOTICE.md) (CC-BY-4.0) and [`models/NOTICE-parakeet-unified-en.md`](models/NOTICE-parakeet-unified-en.md) (NVIDIA Open Model License).
+Licence notices come along with either download: [`models/parakeet-tdt-0.6b-v3/NOTICE.md`](models/parakeet-tdt-0.6b-v3/NOTICE.md) (CC-BY-4.0) and [`models/NOTICE-parakeet-unified-en.md`](models/NOTICE-parakeet-unified-en.md) (NVIDIA Open Model License).
 
 ## Parakeet TDT 0.6B v3 (multilingual)
 
