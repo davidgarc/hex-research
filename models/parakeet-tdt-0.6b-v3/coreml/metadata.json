@@ -1,0 +1,163 @@
+{
+  "model_id": "nvidia/parakeet-tdt-0.6b-v3",
+  "checkpoint": "parakeet-tdt-0.6b-v3.nemo",
+  "sample_rate": 16000,
+  "max_audio_seconds": 15.0,
+  "max_audio_samples": 240000,
+  "vocab_size": 8192,
+  "blank_idx": 8192,
+  "tdt_durations": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "max_symbols_per_step": 10,
+  "vocabulary": "parakeet_vocab.json",
+  "coreml": {
+    "compute_precision": "FLOAT16",
+    "deployment_target": "iOS17"
+  },
+  "bundles": {
+    "Preprocessor.mlmodelc": {
+      "inputs": {
+        "audio_signal": [
+          1,
+          240000
+        ],
+        "audio_length": [
+          1
+        ]
+      },
+      "outputs": {
+        "mel": [
+          1,
+          128,
+          1501
+        ],
+        "mel_length": [
+          1
+        ]
+      },
+      "weights": "FP16"
+    },
+    "Encoder_v2.mlmodelc": {
+      "inputs": {
+        "mel": [
+          1,
+          128,
+          1501
+        ],
+        "mel_length": [
+          1
+        ]
+      },
+      "outputs": {
+        "encoder": [
+          1,
+          1024,
+          188
+        ],
+        "encoder_length": [
+          1
+        ]
+      },
+      "weights": "int8 linear per-channel"
+    },
+    "Encoder.mlmodelc": {
+      "inputs": {
+        "mel": [
+          1,
+          128,
+          1501
+        ],
+        "mel_length": [
+          1
+        ]
+      },
+      "outputs": {
+        "encoder": [
+          1,
+          1024,
+          188
+        ],
+        "encoder_length": [
+          1
+        ]
+      },
+      "weights": "6-bit k-means palettized"
+    },
+    "Decoder.mlmodelc": {
+      "inputs": {
+        "targets": [
+          1,
+          1
+        ],
+        "target_length": [
+          1
+        ],
+        "h_in": [
+          2,
+          1,
+          640
+        ],
+        "c_in": [
+          2,
+          1,
+          640
+        ]
+      },
+      "outputs": {
+        "decoder": [
+          1,
+          640,
+          1
+        ],
+        "h_out": [
+          2,
+          1,
+          640
+        ],
+        "c_out": [
+          2,
+          1,
+          640
+        ]
+      },
+      "weights": "FP16"
+    },
+    "JointDecisionv3.mlmodelc": {
+      "inputs": {
+        "encoder_step": [
+          1,
+          1024,
+          1
+        ],
+        "decoder_step": [
+          1,
+          640,
+          1
+        ]
+      },
+      "outputs": {
+        "token_id": [
+          1,
+          1,
+          1
+        ],
+        "token_prob": [
+          1,
+          1,
+          1
+        ],
+        "duration": [
+          1,
+          1,
+          1
+        ]
+      },
+      "weights": "FP16"
+    }
+  }
+}

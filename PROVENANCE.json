@@ -1,83 +1,212 @@
 {
-  "upstream_weights": {
-    "provider": "NVIDIA",
-    "repository": "https://huggingface.co/nvidia/parakeet-unified-en-0.6b",
-    "revision": "fe53cd885760c96b6a5f51a0bfd362cb4584a98b",
-    "filename": "parakeet-unified-en-0.6b.nemo",
-    "url": "https://huggingface.co/nvidia/parakeet-unified-en-0.6b/resolve/fe53cd885760c96b6a5f51a0bfd362cb4584a98b/parakeet-unified-en-0.6b.nemo",
-    "bytes": 2474055680,
-    "sha256": "ec23ed9150c8fde49072c3e2d61678ab903dbcef389d658db833420cbc1da35b",
-    "license": "nvidia-open-model-license"
-  },
-  "artifacts": {
-    "coreml_fluidinference": {
-      "directory": "models/coreml",
-      "layout": "FluidInference / FluidAudio UnifiedConfig (.mlmodelc, INT8 encoders)",
-      "reproduce_script": "scripts/build-coreml-fluid.sh",
-      "toolchain": {
-        "mobius_repo": "https://github.com/FluidInference/mobius",
-        "mobius_revision": "1582afa3e67eca73240cf06df8aad1c63aa8d46c",
-        "nemo_repo": "https://github.com/NVIDIA-NeMo/NeMo",
-        "nemo_revision": "95f92737cfb8ee0123bb328b07a2d24c6d859aff",
-        "compiler": "xcrun coremlcompiler"
+  "models": {
+    "parakeet-unified-en-0.6b": {
+      "upstream_weights": {
+        "provider": "NVIDIA",
+        "repository": "https://huggingface.co/nvidia/parakeet-unified-en-0.6b",
+        "revision": "fe53cd885760c96b6a5f51a0bfd362cb4584a98b",
+        "filename": "parakeet-unified-en-0.6b.nemo",
+        "url": "https://huggingface.co/nvidia/parakeet-unified-en-0.6b/resolve/fe53cd885760c96b6a5f51a0bfd362cb4584a98b/parakeet-unified-en-0.6b.nemo",
+        "bytes": 2474055680,
+        "sha256": "ec23ed9150c8fde49072c3e2d61678ab903dbcef389d658db833420cbc1da35b",
+        "license": "nvidia-open-model-license"
       },
-      "bundles": {
-        "parakeet_unified_encoder_int8.mlmodelc": {
-          "precision": "INT8 per-channel linear_symmetric / FP16 compute",
-          "weight_bin_sha256": "f984b81590a4deae041ae20fbab8981c2d2a5b528b2ac81fae81c432633535c6"
+      "artifacts": {
+        "coreml_fluidinference": {
+          "directory": "models/coreml",
+          "layout": "FluidInference / FluidAudio UnifiedConfig (.mlmodelc, INT8 encoders)",
+          "reproduce_script": "scripts/build-coreml-fluid.sh",
+          "toolchain": {
+            "mobius_repo": "https://github.com/FluidInference/mobius",
+            "mobius_revision": "1582afa3e67eca73240cf06df8aad1c63aa8d46c",
+            "nemo_repo": "https://github.com/NVIDIA-NeMo/NeMo",
+            "nemo_revision": "95f92737cfb8ee0123bb328b07a2d24c6d859aff",
+            "compiler": "xcrun coremlcompiler"
+          },
+          "bundles": {
+            "parakeet_unified_encoder_int8.mlmodelc": {
+              "precision": "INT8 per-channel linear_symmetric / FP16 compute",
+              "weight_bin_sha256": "f984b81590a4deae041ae20fbab8981c2d2a5b528b2ac81fae81c432633535c6"
+            },
+            "parakeet_unified_encoder_streaming_70_13_13_int8.mlmodelc": {
+              "precision": "INT8 per-channel linear_symmetric / FP16 compute",
+              "streaming_context": [
+                70,
+                13,
+                13
+              ],
+              "weight_bin_sha256": "259e5818cf4acee1155409a048ec408eecd8cfc27ade04ba18bca243398cc9b6"
+            },
+            "parakeet_unified_decoder.mlmodelc": {
+              "precision": "FP16",
+              "weight_bin_sha256": "96f990461a5986d5e7309ad1a0f36084fbf0f4b28aec35948f8b8d0dcbf8599e"
+            },
+            "parakeet_unified_joint_decision_single_step.mlmodelc": {
+              "precision": "FP16",
+              "weight_bin_sha256": "06831afa6d1beb0c0b10350ebf7886bc37638e951d14e738d7e06fbd2a05012f"
+            },
+            "parakeet_unified_preprocessor.mlmodelc": {
+              "precision": "FP16",
+              "weight_bin_sha256": "d374edc6e5cdb6e0429cfee7cc43b3a899150c3c3ebc24edcfb460046a3a9bf1"
+            }
+          },
+          "vocab_json_sha256": "e1a7bff4f5df133c0f4ad47b8e43c96f6bf1865d99126a4c4725ef51d0108bec",
+          "metadata_json_sha256": "2b26a96b76fe1f7a04d3e867f50c75d6ce5dd1650d0dbcd4c35b591b22305f0e",
+          "verification": {
+            "script": "compare-models.py",
+            "offline_match": true,
+            "offline_encoder_mean_abs_diff": 0.033149,
+            "streaming_match": true,
+            "input": "Hello from NVIDIA Parakeet Unified English, built end to end from source.",
+            "output": "Hello from NVIDIA Parakeet Unified English, built end-to-end from source."
+          }
         },
-        "parakeet_unified_encoder_streaming_70_13_13_int8.mlmodelc": {
-          "precision": "INT8 per-channel linear_symmetric / FP16 compute",
-          "streaming_context": [70, 13, 13],
-          "weight_bin_sha256": "259e5818cf4acee1155409a048ec408eecd8cfc27ade04ba18bca243398cc9b6"
-        },
-        "parakeet_unified_decoder.mlmodelc": {
-          "precision": "FP16",
-          "weight_bin_sha256": "96f990461a5986d5e7309ad1a0f36084fbf0f4b28aec35948f8b8d0dcbf8599e"
-        },
-        "parakeet_unified_joint_decision_single_step.mlmodelc": {
-          "precision": "FP16",
-          "weight_bin_sha256": "06831afa6d1beb0c0b10350ebf7886bc37638e951d14e738d7e06fbd2a05012f"
-        },
-        "parakeet_unified_preprocessor.mlmodelc": {
-          "precision": "FP16",
-          "weight_bin_sha256": "d374edc6e5cdb6e0429cfee7cc43b3a899150c3c3ebc24edcfb460046a3a9bf1"
+        "gguf": {
+          "path": "models/parakeet-unified-en-0.6b-Q8_0.gguf",
+          "bytes": 731357696,
+          "sha256": "41762900886984bfa1283c38b2f20bd9ae9dd18d55a32fe71414af52e0e49e75",
+          "architecture": "parakeet",
+          "variant": "unified-en-0.6b",
+          "quantization": "Q8_0",
+          "tensors": {
+            "total": 961,
+            "f32": 688,
+            "f16": 48,
+            "q8_0": 225
+          },
+          "toolchain": {
+            "repository": "https://github.com/anomalyco/transcribe.cpp",
+            "revision": "5c01a045f55ba0068b61f1a82a2628aa7bf8919f",
+            "reproduce_script": "scripts/build-model.sh"
+          },
+          "verification": {
+            "engine": "transcribe-cli (Metal, Apple M1 Max)",
+            "input": "Hello from NVIDIA Parakeet Unified English, built end to end from source.",
+            "output": "Hello from NVIDIA Parakeet Unified English, built end-to-end from source.",
+            "tensor_parity_vs_upstream_gguf": "961/961 tensors byte-identical (0 diffs)"
+          }
         }
-      },
-      "vocab_json_sha256": "e1a7bff4f5df133c0f4ad47b8e43c96f6bf1865d99126a4c4725ef51d0108bec",
-      "metadata_json_sha256": "2b26a96b76fe1f7a04d3e867f50c75d6ce5dd1650d0dbcd4c35b591b22305f0e",
-      "verification": {
-        "script": "compare-models.py",
-        "offline_match": true,
-        "offline_encoder_mean_abs_diff": 0.033149,
-        "streaming_match": true,
-        "input": "Hello from NVIDIA Parakeet Unified English, built end to end from source.",
-        "output": "Hello from NVIDIA Parakeet Unified English, built end-to-end from source."
       }
     },
-    "gguf": {
-      "path": "models/parakeet-unified-en-0.6b-Q8_0.gguf",
-      "bytes": 731357696,
-      "sha256": "41762900886984bfa1283c38b2f20bd9ae9dd18d55a32fe71414af52e0e49e75",
-      "architecture": "parakeet",
-      "variant": "unified-en-0.6b",
-      "quantization": "Q8_0",
-      "tensors": {
-        "total": 961,
-        "f32": 688,
-        "f16": 48,
-        "q8_0": 225
+    "parakeet-tdt-0.6b-v3": {
+      "upstream_weights": {
+        "provider": "NVIDIA",
+        "repository": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3",
+        "revision": "541d1f99c6b0c3cd0b11a95167540bb8edefd82b",
+        "filename": "parakeet-tdt-0.6b-v3.nemo",
+        "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3/resolve/541d1f99c6b0c3cd0b11a95167540bb8edefd82b/parakeet-tdt-0.6b-v3.nemo",
+        "bytes": 2509332480,
+        "sha256": "3cbdc85877e668ca7b82d0d56770eb1fac76691f55d6b97545e8d61ca588d10d",
+        "license": "cc-by-4.0",
+        "gated": false,
+        "languages": [
+          "bg",
+          "hr",
+          "cs",
+          "da",
+          "nl",
+          "en",
+          "et",
+          "fi",
+          "fr",
+          "de",
+          "el",
+          "hu",
+          "it",
+          "lv",
+          "lt",
+          "mt",
+          "pl",
+          "pt",
+          "ro",
+          "ru",
+          "sk",
+          "sl",
+          "es",
+          "sv",
+          "uk"
+        ]
       },
-      "toolchain": {
-        "repository": "https://github.com/anomalyco/transcribe.cpp",
-        "revision": "5c01a045f55ba0068b61f1a82a2628aa7bf8919f",
-        "reproduce_script": "scripts/build-model.sh"
-      },
-      "verification": {
-        "engine": "transcribe-cli (Metal, Apple M1 Max)",
-        "input": "Hello from NVIDIA Parakeet Unified English, built end to end from source.",
-        "output": "Hello from NVIDIA Parakeet Unified English, built end-to-end from source.",
-        "tensor_parity_vs_upstream_gguf": "961/961 tensors byte-identical (0 diffs)"
+      "reproduce_script": "scripts/build-parakeet-tdt-v3.sh",
+      "artifacts": {
+        "coreml_fluidinference": {
+          "directory": "models/parakeet-tdt-0.6b-v3/coreml",
+          "layout": "FluidInference / FluidAudio parakeetV3 (.mlmodelc, fixed 15 s window, TDT)",
+          "toolchain": {
+            "mobius_repo": "https://github.com/FluidInference/mobius",
+            "mobius_revision": "1582afa3e67eca73240cf06df8aad1c63aa8d46c",
+            "mobius_path": "models/stt/parakeet-tdt-v3-0.6b/coreml",
+            "environment": "mobius uv.lock: Python 3.10.12, nemo-toolkit 2.3.1, coremltools 9.0b1, torch 2.7.0",
+            "compiler": "xcrun coremlcompiler (Xcode 27.1)"
+          },
+          "bundles": {
+            "Preprocessor.mlmodelc": {
+              "precision": "FP16",
+              "weight_bin_sha256": "d374edc6e5cdb6e0429cfee7cc43b3a899150c3c3ebc24edcfb460046a3a9bf1"
+            },
+            "Encoder_v2.mlmodelc": {
+              "precision": "INT8 linear per-channel / FP16 compute",
+              "recommended": true,
+              "weight_bin_sha256": "c6bd24219a0fe9951da53911a2f79f4a0e8180f787ec5917462d270569dcbe3c"
+            },
+            "Encoder.mlmodelc": {
+              "precision": "6-bit k-means palettized / FP16 compute",
+              "recommended": false,
+              "weight_bin_sha256": "b16d2802ef24d783ac8f177ab6a0a344ae97a12e7efe2ce8df0f26a445bbf228"
+            },
+            "Decoder.mlmodelc": {
+              "precision": "FP16",
+              "weight_bin_sha256": "48adf0f0d47c406c8253d4f7fef967436a39da14f5a65e66d5a4b407be355d41"
+            },
+            "JointDecisionv3.mlmodelc": {
+              "precision": "FP16",
+              "weight_bin_sha256": "4e0e63d840032f7f07ddb1d64446051166281e5491bf22da8a945c41f6eedb3e"
+            }
+          },
+          "parakeet_vocab_json_sha256": "bcc938d57eb0b26a6d69e5be1f367c97767d8e91484f42fcc814948e662d04a8",
+          "metadata_json_sha256": "76a99e999b1ec1293edc76b9061ea9e7c0a59f2fb751866fcf21d73da4353f79",
+          "verification": {
+            "script": "scripts/parakeet-tdt-v3/verify_coreml_v3.py",
+            "report": "models/parakeet-tdt-0.6b-v3/coreml-verification.json",
+            "reference": "NVIDIA NeMo 2.3.1 loading the same .nemo",
+            "clips": [
+              "English (TTS)",
+              "Spanish (TTS)",
+              "Indian-accented English (TTS)",
+              "15 s real English speech"
+            ],
+            "Encoder_v2": "4/4 transcripts character-identical to NeMo",
+            "Encoder": "2/4 character-identical; 1 punctuation difference, 1 word difference on the Spanish clip",
+            "vocabulary": "identical to FluidInference's published parakeet_vocab.json except it keeps SentencePiece's U+2581 word marker where theirs has a space"
+          }
+        },
+        "gguf": {
+          "path": "models/parakeet-tdt-0.6b-v3/parakeet-tdt-0.6b-v3-Q8_0.gguf",
+          "bytes": 739508704,
+          "sha256": "b01f684310cfb166c9ae3583118b5bb39fd9e85c1d2753b846aa04b708afb511",
+          "architecture": "parakeet",
+          "variant": "tdt-0.6b-v3",
+          "quantization": "Q8_0",
+          "tensors": {
+            "total": 697,
+            "f32": 424,
+            "f16": 48,
+            "q8_0": 225
+          },
+          "toolchain": {
+            "repository": "https://github.com/anomalyco/transcribe.cpp",
+            "revision": "5c01a045f55ba0068b61f1a82a2628aa7bf8919f"
+          },
+          "verification": {
+            "engine": "transcribe-cli (Metal, Apple M1 Max)",
+            "transcripts": {
+              "en": "Hello from NVIDIA Parakeet version 3, built end to end from source.",
+              "es": "Hola, esta es una prueba de transcripción en español con el modelo para KET.",
+              "en_in": "I am testing whether this multilingual model handles accented English speech correctly."
+            },
+            "tensor_parity_vs_hex_pinned_gguf": "697/697 tensors byte-identical to handy-computer/parakeet-tdt-0.6b-v3-gguf@85ac09ea (sha256 5859f779...), the file Hex downloads; metadata differs only by three capability flags our newer converter writes as false. That file was downloaded for comparison only and is not stored here."
+          }
+        }
       }
     }
   }
